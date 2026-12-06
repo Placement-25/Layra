@@ -1,6 +1,7 @@
 import React from 'react';
-import { X, Sliders, Trash2, Cpu } from 'lucide-react';
+import { X, Sliders, Trash2 } from 'lucide-react';
 import { WorkflowNodeData } from '../types/workflow';
+import { cn } from '@/lib/utils';
 
 interface NodePropertiesPanelProps {
   selectedNode: { id: string; data: WorkflowNodeData } | null;
@@ -8,6 +9,7 @@ interface NodePropertiesPanelProps {
   onUpdateLabel: (id: string, newLabel: string) => void;
   onUpdateDescription: (id: string, newDesc: string) => void;
   onDeleteNode: (id: string) => void;
+  className?: string;
 }
 
 export const NodePropertiesPanel: React.FC<NodePropertiesPanelProps> = ({
@@ -16,11 +18,17 @@ export const NodePropertiesPanel: React.FC<NodePropertiesPanelProps> = ({
   onUpdateLabel,
   onUpdateDescription,
   onDeleteNode,
+  className,
 }) => {
   if (!selectedNode) return null;
 
   return (
-    <div className="w-72 border-l border-layra-border bg-layra-sidebar p-4 flex flex-col justify-between shadow-xl z-20 overflow-y-auto">
+    <div
+      className={cn(
+        'w-72 h-full border-l border-layra-border bg-layra-sidebar p-4 pb-safe flex flex-col justify-between shadow-xl z-20 overflow-y-auto',
+        className
+      )}
+    >
       <div className="space-y-5">
         <div className="flex items-center justify-between pb-3 border-b border-layra-border">
           <div className="flex items-center gap-2">
@@ -30,8 +38,10 @@ export const NodePropertiesPanel: React.FC<NodePropertiesPanelProps> = ({
             </h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 text-layra-muted hover:text-white rounded"
+            className="p-1.5 text-layra-muted hover:text-white rounded-lg hover:bg-layra-surface transition-colors"
+            aria-label="Close properties panel"
           >
             <X className="w-4 h-4" />
           </button>
@@ -41,7 +51,7 @@ export const NodePropertiesPanel: React.FC<NodePropertiesPanelProps> = ({
           <label className="block text-[11px] font-mono uppercase text-layra-muted mb-1">
             Node Identifier
           </label>
-          <div className="text-xs font-mono text-white bg-layra-surface px-2.5 py-1.5 rounded border border-layra-border">
+          <div className="text-xs font-mono text-white bg-layra-surface px-2.5 py-1.5 rounded border border-layra-border truncate">
             {selectedNode.id}
           </div>
         </div>
@@ -84,10 +94,11 @@ export const NodePropertiesPanel: React.FC<NodePropertiesPanelProps> = ({
         </div>
       </div>
 
-      <div className="pt-4 border-t border-layra-border">
+      <div className="pt-4 mt-4 border-t border-layra-border">
         <button
+          type="button"
           onClick={() => onDeleteNode(selectedNode.id)}
-          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-medium text-layra-danger hover:bg-layra-danger/10 border border-layra-danger/30 transition-colors"
+          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-medium text-layra-danger hover:bg-layra-danger/10 border border-layra-danger/30 active:scale-95 transition-all"
         >
           <Trash2 className="w-3.5 h-3.5" />
           <span>Delete Node</span>

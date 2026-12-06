@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   PanelRight,
   Plus,
   History,
-  RotateCcw,
   Sparkles,
 } from 'lucide-react';
 import { INITIAL_CONVERSATIONS } from '../data/mockConversations';
@@ -29,8 +29,9 @@ export const WorkspacePage: React.FC = () => {
 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [isSynthesizing, setIsSynthesizing] = useState(false);
+  const feedEndRef = useRef<HTMLDivElement>(null);
 
-  const { activeContextPanelOpen, toggleContextPanel } = useAppStore();
+  const { activeContextPanelOpen, toggleContextPanel, setContextPanelOpen } = useAppStore();
   const { setToast } = useUIStore();
 
   const activeConversation = conversations.find((c) => c.id === chatId) || null;
@@ -38,6 +39,12 @@ export const WorkspacePage: React.FC = () => {
   useEffect(() => {
     localStorage.setItem('layra_conversations', JSON.stringify(conversations));
   }, [conversations]);
+
+  useEffect(() => {
+    if (activeConversation?.messages.length || isSynthesizing) {
+      feedEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [activeConversation?.messages.length, isSynthesizing]);
 
   const handleStartNewChat = () => {
     navigate('/workspace');
@@ -64,7 +71,6 @@ export const WorkspacePage: React.FC = () => {
     };
 
     if (!activeConversation) {
-      // Create new conversation
       const newId = `chat_${Date.now()}`;
       const newConv: Conversation = {
         id: newId,
@@ -78,7 +84,6 @@ export const WorkspacePage: React.FC = () => {
 
       simulateAIResponse(newId, text);
     } else {
-      // Append to current
       setConversations((prev) =>
         prev.map((c) =>
           c.id === activeConversation.id
@@ -143,7 +148,7 @@ export const WorkspacePage: React.FC = () => {
         )
       );
       setIsSynthesizing(false);
-    }, 1500);
+    }, 1400);
   };
 
   const latestAssistantMessage =
@@ -165,14 +170,15 @@ export const WorkspacePage: React.FC = () => {
         onDelete={handleDeleteConversation}
       />
 
-      {/* Main Chat / Workspace Workspace Column */}
+      {/* Main Chat / Workspace Column */}
       <div className="flex-1 flex flex-col h-full min-w-0 overflow-hidden relative">
         {/* Top Workspace Header Bar */}
-        <div className="h-12 border-b border-layra-border px-4 flex items-center justify-between bg-layra-bg/40 select-none">
-          <div className="flex items-center gap-2">
+        <div className="h-12 border-b border-layra-border px-3 sm:px-4 flex items-center justify-between bg-layra-bg/40 select-none gap-2 flex-shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
             <button
+              type="button"
               onClick={() => setHistoryOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1 text-xs text-layra-muted hover:text-white rounded-lg bg-layra-surface border border-layra-border hover:bg-layra-elevated transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-layra-muted hover:text-white rounded-lg bg-layra-surface border border-layra-border hover:bg-layra-elevated active:scale-95 transition-all"
             >
               <History className="w-3.5 h-3.5" />
               <span>History</span>
@@ -182,20 +188,23 @@ export const WorkspacePage: React.FC = () => {
             </button>
 
             <button
+              type="button"
               onClick={handleStartNewChat}
-              className="flex items-center gap-1.5 px-2.5 py-1 text-xs text-layra-text hover:text-white rounded-lg bg-layra-surface border border-layra-border hover:bg-layra-elevated transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-layra-text hover:text-white rounded-lg bg-layra-surface border border-layra-border hover:bg-layra-elevated active:scale-95 transition-all"
             >
               <Plus className="w-3.5 h-3.5 text-layra-primary" />
-              <span>New Session</span>
+              <span className="hidden xs:inline sm:inline">New Session</span>
+              <span className="xs:hidden sm:hidden">New</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-shrink-0">
             <button
+              type="button"
               onClick={toggleContextPanel}
-              className={`p-1.5 rounded-lg border text-xs transition-colors flex items-center gap-1.5 ${
+              className={`px-2.5 py-1.5 rounded-lg border text-xs transition-all active:scale-95 flex items-center gap-1.5 ${
                 activeContextPanelOpen
-                  ? 'bg-layra-primary/10 border-layra-primary/30 text-layra-primary'
+                  ? 'bg-layra-primary/15 border-layra-primary/35 text-layra-primary'
                   : 'bg-layra-surface border-layra-border text-layra-muted hover:text-white'
               }`}
               title="Toggle Evidence & Context Panel"
@@ -207,11 +216,13 @@ export const WorkspacePage: React.FC = () => {
         </div>
 
         {/* Center Chat Feed / Initial State */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden">
           {!activeConversation || activeConversation.messages.length === 0 ? (
-            <InitialWorkspaceState onSelectPrompt={handleSendMessage} />
+            <div className="min-h-full flex items-center justify-center">
+              <InitialWorkspaceState onSelectPrompt={handleSendMessage} />
+            </div>
           ) : (
-            <div className="py-6 space-y-4">
+            <div className="py-4 sm:py-6 px-2 sm:px-4 space-y-3 sm:space-y-4">
               {activeConversation.messages.map((message) => (
                 <MessageItem
                   key={message.id}
@@ -221,16 +232,31 @@ export const WorkspacePage: React.FC = () => {
                 />
               ))}
 
-              {isSynthesizing && (
-                <div className="w-full max-w-4xl mx-auto px-4 md:px-6">
-                  <div className="flex items-center gap-3 p-4 rounded-xl bg-layra-surface/40 border border-layra-primary/20">
-                    <Sparkles className="w-4 h-4 text-layra-primary animate-spin" />
-                    <span className="text-xs text-layra-muted font-mono animate-pulse">
-                      Synthesizing cross-corpus evidence & executing reasoning steps...
-                    </span>
-                  </div>
-                </div>
-              )}
+              <AnimatePresence>
+                {isSynthesizing && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="w-full max-w-4xl mx-auto px-2 sm:px-4 md:px-6"
+                  >
+                    <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl bg-layra-surface/50 border border-layra-primary/25">
+                      <Sparkles className="w-4 h-4 text-layra-primary animate-spin flex-shrink-0" />
+                      <span className="text-xs text-layra-muted font-mono">
+                        Synthesizing cross-corpus evidence & executing reasoning steps
+                      </span>
+                      <span className="flex items-center gap-1 ml-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-layra-primary animate-bounce" style={{ animationDelay: '0ms' }} />
+                        <span className="w-1.5 h-1.5 rounded-full bg-layra-primary animate-bounce" style={{ animationDelay: '150ms' }} />
+                        <span className="w-1.5 h-1.5 rounded-full bg-layra-secondary animate-bounce" style={{ animationDelay: '300ms' }} />
+                      </span>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <div ref={feedEndRef} className="h-2" />
             </div>
           )}
         </div>
@@ -242,13 +268,53 @@ export const WorkspacePage: React.FC = () => {
         />
       </div>
 
-      {/* Right Collapsible Evidence / Context Panel */}
-      {activeContextPanelOpen && (
-        <ContextPanel
-          message={latestAssistantMessage}
-          onClose={toggleContextPanel}
-        />
-      )}
+      {/* Desktop Inline Collapsible Context Panel (xl+) */}
+      <AnimatePresence initial={false}>
+        {activeContextPanelOpen && (
+          <motion.div
+            key="desktop-context-panel"
+            initial={{ width: 0, opacity: 0 }}
+            animate={{ width: 320, opacity: 1 }}
+            exit={{ width: 0, opacity: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="hidden xl:flex h-full overflow-hidden flex-shrink-0"
+          >
+            <ContextPanel
+              message={latestAssistantMessage}
+              onClose={() => setContextPanelOpen(false)}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Mobile & Tablet Slide-over Context Drawer (< xl) */}
+      <AnimatePresence>
+        {activeContextPanelOpen && (
+          <div className="fixed inset-0 z-40 xl:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+              onClick={() => setContextPanelOpen(false)}
+            />
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+              className="fixed inset-y-0 right-0 z-50 w-[min(22rem,90vw)] h-full shadow-2xl"
+            >
+              <ContextPanel
+                message={latestAssistantMessage}
+                onClose={() => setContextPanelOpen(false)}
+                className="w-full bg-layra-sidebar"
+              />
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </PageTransition>
   );
 };

@@ -1,12 +1,12 @@
 import React from 'react';
 import {
   FileText,
-  ExternalLink,
   Cpu,
   CheckCircle2,
   Clock,
   Sparkles,
   Info,
+  X,
 } from 'lucide-react';
 import { ChatMessage } from '../types/workspace';
 import { cn } from '@/lib/utils';
@@ -19,6 +19,7 @@ interface ContextPanelProps {
 
 export const ContextPanel: React.FC<ContextPanelProps> = ({
   message,
+  onClose,
   className,
 }) => {
   const sources = message?.sources || [];
@@ -27,24 +28,36 @@ export const ContextPanel: React.FC<ContextPanelProps> = ({
   return (
     <aside
       className={cn(
-        'w-80 h-full border-l border-layra-border bg-layra-surface/40 flex flex-col flex-shrink-0 overflow-hidden select-none',
+        'w-80 h-full border-l border-layra-border bg-layra-surface/50 flex flex-col flex-shrink-0 overflow-hidden select-none',
         className
       )}
     >
       {/* Header */}
-      <div className="h-14 px-4 border-b border-layra-border flex items-center justify-between bg-layra-surface/70">
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-layra-primary" />
-          <h3 className="text-xs font-semibold text-layra-text uppercase tracking-wider font-mono">
+      <div className="h-14 px-4 border-b border-layra-border flex items-center justify-between bg-layra-surface/80 flex-shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <Sparkles className="w-4 h-4 text-layra-primary flex-shrink-0" />
+          <h3 className="text-xs font-semibold text-layra-text uppercase tracking-wider font-mono truncate">
             Reasoning Context
           </h3>
         </div>
-        <span className="text-[10px] px-2 py-0.5 rounded bg-layra-elevated text-layra-muted border border-layra-border font-mono">
-          Evidence
-        </span>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <span className="text-[10px] px-2 py-0.5 rounded bg-layra-elevated text-layra-muted border border-layra-border font-mono">
+            Evidence
+          </span>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="xl:hidden p-1.5 text-layra-muted hover:text-white rounded-lg hover:bg-layra-elevated transition-colors"
+              aria-label="Close context panel"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-6">
+      <div className="flex-1 overflow-y-auto p-4 space-y-6 pb-safe">
         {/* Simulation Notice */}
         <div className="p-2.5 rounded-lg bg-layra-primary/10 border border-layra-primary/20 text-[11px] text-layra-muted flex items-start gap-2">
           <Info className="w-3.5 h-3.5 text-layra-primary flex-shrink-0 mt-0.5" />
@@ -77,7 +90,7 @@ export const ContextPanel: React.FC<ContextPanelProps> = ({
                     <span className="text-xs font-medium text-white truncate group-hover:text-layra-primary transition-colors">
                       {src.documentTitle}
                     </span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-layra-elevated text-layra-secondary border border-layra-secondary/20">
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-layra-elevated text-layra-secondary border border-layra-secondary/20 flex-shrink-0">
                       {Math.round(src.relevanceScore * 100)}% Match
                     </span>
                   </div>
@@ -121,13 +134,13 @@ export const ContextPanel: React.FC<ContextPanelProps> = ({
                   key={tool.id}
                   className="p-2.5 rounded-lg bg-layra-surface/60 border border-layra-border text-xs"
                 >
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="flex items-center gap-1.5 font-medium text-layra-text text-[11px]">
-                      <CheckCircle2 className="w-3 h-3 text-layra-success" />
-                      <span>{tool.toolName}</span>
+                  <div className="flex items-center justify-between mb-1 gap-2">
+                    <div className="flex items-center gap-1.5 font-medium text-layra-text text-[11px] min-w-0">
+                      <CheckCircle2 className="w-3 h-3 text-layra-success flex-shrink-0" />
+                      <span className="truncate">{tool.toolName}</span>
                     </div>
                     {tool.executionTimeMs && (
-                      <span className="text-[10px] font-mono text-layra-muted flex items-center gap-1">
+                      <span className="text-[10px] font-mono text-layra-muted flex items-center gap-1 flex-shrink-0">
                         <Clock className="w-2.5 h-2.5" />
                         {tool.executionTimeMs}ms
                       </span>

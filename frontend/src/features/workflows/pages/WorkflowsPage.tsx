@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   GitFork,
   Plus,
-  Play,
-  Clock,
   Sparkles,
   ArrowRight,
   Search,
-  CheckCircle2,
 } from 'lucide-react';
 import { INITIAL_WORKFLOWS, WORKFLOW_TEMPLATES } from '../data/mockWorkflows';
 import { WorkflowItem } from '../types/workflow';
@@ -96,12 +94,12 @@ export const WorkflowsPage: React.FC = () => {
   );
 
   return (
-    <PageTransition className="p-6 max-w-7xl mx-auto w-full">
+    <PageTransition className="p-4 sm:p-6 max-w-7xl mx-auto w-full pb-safe">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold tracking-tight text-white">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
               Workflows
             </h1>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-layra-primary/10 text-layra-primary border border-layra-primary/20">
@@ -115,8 +113,9 @@ export const WorkflowsPage: React.FC = () => {
 
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={handleCreateBlank}
-            className="flex items-center gap-2 px-4 py-2 bg-layra-primary hover:bg-layra-primary-hover text-white text-xs font-medium rounded-lg transition-colors shadow-glow-primary active:scale-95"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 bg-layra-primary hover:bg-layra-primary-hover text-white text-xs font-medium rounded-lg transition-all shadow-glow-primary active:scale-95"
           >
             <Plus className="w-4 h-4" />
             <span>Create Workflow</span>
@@ -125,8 +124,8 @@ export const WorkflowsPage: React.FC = () => {
       </div>
 
       {/* Templates Section */}
-      <div className="mb-10">
-        <div className="flex items-center justify-between mb-3">
+      <div className="mb-8 sm:mb-10">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 className="text-xs font-semibold text-layra-text uppercase tracking-wider font-mono flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 text-layra-primary" />
             <span>Reasoning Pipeline Templates</span>
@@ -136,12 +135,17 @@ export const WorkflowsPage: React.FC = () => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {WORKFLOW_TEMPLATES.map((tpl) => (
-            <div
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+          {WORKFLOW_TEMPLATES.map((tpl, idx) => (
+            <motion.div
               key={tpl.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, delay: idx * 0.04 }}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.99 }}
               onClick={() => handleCreateFromTemplate(tpl.id)}
-              className="p-4 rounded-xl bg-layra-surface/70 border border-layra-border hover:border-layra-border-light hover:bg-layra-elevated/80 transition-all cursor-pointer flex flex-col justify-between group"
+              className="p-4 rounded-xl bg-layra-surface/70 border border-layra-border hover:border-layra-border-light hover:bg-layra-elevated/80 transition-colors cursor-pointer flex flex-col justify-between group"
             >
               <div>
                 <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-layra-elevated text-layra-primary border border-layra-primary/20 mb-2.5 inline-block">
@@ -162,14 +166,14 @@ export const WorkflowsPage: React.FC = () => {
                   <ArrowRight className="w-3 h-3" />
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
 
       {/* Saved / Active Workflows */}
       <div>
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <h2 className="text-xs font-semibold text-layra-text uppercase tracking-wider font-mono">
             Active Reasoning Workflows ({workflows.length})
           </h2>
@@ -181,30 +185,35 @@ export const WorkflowsPage: React.FC = () => {
               placeholder="Filter workflows..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-layra-surface border border-layra-border rounded-lg pl-9 pr-3 py-1.5 text-xs text-layra-text placeholder:text-layra-muted focus:outline-none focus:border-layra-primary"
+              className="w-full bg-layra-surface border border-layra-border rounded-lg pl-9 pr-3 py-2 text-xs text-layra-text placeholder:text-layra-muted focus:outline-none focus:border-layra-primary transition-colors"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredWorkflows.map((wf) => (
-            <div
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+          {filteredWorkflows.map((wf, idx) => (
+            <motion.div
               key={wf.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, delay: idx * 0.04 }}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.99 }}
               onClick={() => navigate(`/workflows/${wf.id}`)}
-              className="p-5 rounded-xl bg-layra-surface/60 border border-layra-border hover:border-layra-border-light hover:bg-layra-elevated/70 cursor-pointer transition-all flex flex-col justify-between group"
+              className="p-4 sm:p-5 rounded-xl bg-layra-surface/60 border border-layra-border hover:border-layra-border-light hover:bg-layra-elevated/70 cursor-pointer transition-colors flex flex-col justify-between group"
             >
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-layra-elevated border border-layra-border flex items-center justify-center text-layra-secondary">
+                <div className="flex items-center justify-between mb-2 gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-layra-elevated border border-layra-border flex items-center justify-center text-layra-secondary flex-shrink-0">
                       <GitFork className="w-4 h-4" />
                     </div>
-                    <h3 className="text-sm font-semibold text-white group-hover:text-layra-primary transition-colors">
+                    <h3 className="text-sm font-semibold text-white group-hover:text-layra-primary transition-colors truncate">
                       {wf.name}
                     </h3>
                   </div>
 
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-layra-elevated border border-layra-border text-layra-muted uppercase">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-layra-elevated border border-layra-border text-layra-muted uppercase flex-shrink-0">
                     {wf.status}
                   </span>
                 </div>
@@ -214,22 +223,22 @@ export const WorkflowsPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-layra-border/60 flex items-center justify-between text-xs text-layra-muted font-mono">
-                <div className="flex items-center gap-2 text-[11px]">
-                  <span>{wf.nodesCount} Nodes</span>
-                  <span>•</span>
-                  <span>Updated {formatDate(wf.updatedAt)}</span>
+              <div className="pt-3 border-t border-layra-border/60 flex flex-wrap items-center justify-between gap-2 text-xs text-layra-muted font-mono">
+                <div className="flex items-center gap-2 text-[11px] min-w-0">
+                  <span className="flex-shrink-0">{wf.nodesCount} Nodes</span>
+                  <span className="hidden xs:inline">•</span>
+                  <span className="hidden xs:inline truncate">Updated {formatDate(wf.updatedAt)}</span>
                 </div>
 
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 text-xs font-medium text-layra-primary group-hover:text-white transition-colors"
+                  className="flex items-center gap-1.5 text-xs font-medium text-layra-primary group-hover:text-white transition-colors flex-shrink-0"
                 >
                   <span>Open Canvas</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

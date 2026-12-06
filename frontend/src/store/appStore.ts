@@ -8,6 +8,11 @@ interface AppState {
   setContextPanelOpen: (open: boolean) => void;
 }
 
+const getInitialContextOpen = (): boolean => {
+  if (typeof window === 'undefined') return true;
+  return window.innerWidth >= 1280;
+};
+
 export const useAppStore = create<AppState>((set) => ({
   currentUser: {
     id: 'usr_research_01',
@@ -16,7 +21,7 @@ export const useAppStore = create<AppState>((set) => ({
     role: 'Principal AI Researcher',
     tier: 'Enterprise Research',
   },
-  activeContextPanelOpen: true,
+  activeContextPanelOpen: getInitialContextOpen(),
   toggleContextPanel: () => set((state) => ({ activeContextPanelOpen: !state.activeContextPanelOpen })),
   setContextPanelOpen: (open) => set({ activeContextPanelOpen: open }),
 }));

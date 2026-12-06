@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { MobileNavigation } from './MobileNavigation';
@@ -21,13 +22,13 @@ export const AppShell: React.FC = () => {
   }, [toastMessage, setToast]);
 
   return (
-    <div className="relative flex h-screen w-screen overflow-hidden bg-layra-bg text-layra-text font-sans">
+    <div className="relative flex h-[100dvh] w-full overflow-hidden bg-layra-bg text-layra-text font-sans">
       <AnimatedBackground />
 
-      {/* Main Persistent Sidebar */}
+      {/* Main Persistent Desktop Sidebar */}
       <Sidebar />
 
-      {/* Mobile drawer */}
+      {/* Mobile Navigation Drawer */}
       <MobileNavigation />
 
       {/* Global Command Palette */}
@@ -37,24 +38,37 @@ export const AppShell: React.FC = () => {
       <div className="flex-1 flex flex-col min-w-0 h-full relative z-10 overflow-hidden">
         <Topbar />
 
-        <main className="flex-1 overflow-y-auto relative">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden relative">
           <Outlet />
         </main>
       </div>
 
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 bg-layra-surface border border-layra-primary/40 rounded-xl shadow-2xl glass-panel-elevated animate-in slide-in-from-bottom-5 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-layra-secondary flex-shrink-0" />
-          <span className="text-xs text-layra-text font-medium">{toastMessage}</span>
-          <button
-            onClick={() => setToast(null)}
-            className="p-1 text-layra-muted hover:text-white rounded"
+      {/* Animated Toast Notification */}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            key="layra-toast"
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+            className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 left-4 sm:left-auto sm:max-w-sm z-50 flex items-center gap-3 px-4 py-3 bg-layra-surface border border-layra-primary/40 rounded-xl shadow-2xl glass-panel-elevated"
           >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
+            <CheckCircle2 className="w-4 h-4 text-layra-secondary flex-shrink-0" />
+            <span className="text-xs text-layra-text font-medium flex-1 leading-snug">
+              {toastMessage}
+            </span>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              className="p-1 text-layra-muted hover:text-white rounded transition-colors flex-shrink-0"
+              aria-label="Dismiss notification"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

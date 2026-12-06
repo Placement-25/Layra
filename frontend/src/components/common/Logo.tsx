@@ -23,9 +23,8 @@ export const Logo: React.FC<LogoProps> = ({
   return (
     <div className={cn('flex items-center gap-3 select-none', className)}>
       <div className={cn('relative flex-shrink-0 flex items-center justify-center', iconSizes[size])}>
-        {/* Ambient glow behind logo */}
         <div className="absolute inset-0 bg-layra-primary/20 blur-md rounded-full pointer-events-none" />
-        
+
         <svg
           viewBox="0 0 100 100"
           fill="none"
@@ -43,23 +42,19 @@ export const Logo: React.FC<LogoProps> = ({
               <stop offset="100%" stopColor="#8B7CFF" stopOpacity="0.4" />
             </linearGradient>
           </defs>
-          {/* Outer futuristic hexagon prism */}
           <polygon
             points="50,10 88,31 88,73 50,94 12,73 12,31"
             stroke="url(#logoGradient)"
             strokeWidth="3.5"
             fill="#0D1019"
           />
-          {/* Inner faceted polygon */}
           <polygon
             points="50,24 76,38 76,64 50,78 24,64 24,38"
             stroke="url(#innerGrad)"
             strokeWidth="1.8"
             fill="none"
           />
-          {/* Central neural core */}
           <circle cx="50" cy="51" r="7" fill="url(#logoGradient)" />
-          {/* Synaptic vectors */}
           <line x1="50" y1="10" x2="50" y2="44" stroke="#55D6E8" strokeWidth="2" strokeLinecap="round" />
           <line x1="88" y1="73" x2="57" y2="55" stroke="#8B7CFF" strokeWidth="2" strokeLinecap="round" />
           <line x1="12" y1="73" x2="43" y2="55" stroke="#8B7CFF" strokeWidth="2" strokeLinecap="round" />
@@ -72,7 +67,7 @@ export const Logo: React.FC<LogoProps> = ({
             <span className="font-semibold tracking-[0.16em] text-lg text-white font-sans">
               LAYRA
             </span>
-            <span className="text-[10px] px-1.5 py-0.2 bg-layra-primary/15 text-layra-primary border border-layra-primary/30 rounded font-mono font-medium tracking-normal">
+            <span className="text-[10px] px-1.5 py-0.5 bg-layra-primary/15 text-layra-primary border border-layra-primary/30 rounded font-mono font-medium tracking-normal">
               v1.0
             </span>
           </div>

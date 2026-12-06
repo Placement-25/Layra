@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Database, CheckCircle2, RefreshCw, HardDrive } from 'lucide-react';
 import { formatBytes } from '@/lib/utils';
 import { DocumentItem } from '../types/knowledge';
@@ -50,26 +51,29 @@ export const KnowledgeStats: React.FC<KnowledgeStatsProps> = ({ documents }) => 
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
-      {stats.map((s) => {
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 mb-6">
+      {stats.map((s, idx) => {
         const Icon = s.icon;
         return (
-          <div
+          <motion.div
             key={s.title}
-            className="p-4 rounded-xl bg-layra-surface/70 border border-layra-border hover:border-layra-border-light transition-all flex items-center justify-between"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, delay: idx * 0.04 }}
+            className="p-4 rounded-xl bg-layra-surface/70 border border-layra-border hover:border-layra-border-light transition-colors flex items-center justify-between gap-3"
           >
-            <div>
-              <div className="text-[11px] font-medium text-layra-muted uppercase font-mono tracking-wider mb-1">
+            <div className="min-w-0">
+              <div className="text-[11px] font-medium text-layra-muted uppercase font-mono tracking-wider mb-1 truncate">
                 {s.title}
               </div>
               <div className="text-xl font-bold text-white tracking-tight">{s.value}</div>
-              <div className="text-[11px] text-layra-muted/80 mt-0.5">{s.subtext}</div>
+              <div className="text-[11px] text-layra-muted/80 mt-0.5 truncate">{s.subtext}</div>
             </div>
 
-            <div className={`p-2.5 rounded-xl border ${s.bg} ${s.color}`}>
+            <div className={`p-2.5 rounded-xl border flex-shrink-0 ${s.bg} ${s.color}`}>
               <Icon className={`w-5 h-5 ${s.pulse ? 'animate-spin' : ''}`} />
             </div>
-          </div>
+          </motion.div>
         );
       })}
     </div>
